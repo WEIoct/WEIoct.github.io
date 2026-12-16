@@ -28,11 +28,10 @@ function entries(items,offset){
 function section(id,title,children){return h('section',{id},h('h2',{},title),h('div',{class:id},children))}
 render([
  h('header',{id:'top'},h('nav',{},a('#top','WW','mark'),...['Research','Publications','Projects','About'].map(s=>a('#'+s.toLowerCase(),s)),a(cv,'CV','cv'))),
- h('div',{class:'hero'},h('canvas',{'aria-hidden':true}),h('div',{class:'wrap'},
+ h('div',{class:'hero'},h('canvas',{'aria-hidden':true,style:{maxHeight:'54%',objectFit:'contain',objectPosition:'right bottom'}}),h('div',{class:'wrap'},
  h('div',{class:'intro'},h('small',{},'Zürich, Switzerland'),h('h1',{},'Wei Wang'),
- p('I’m finishing my master’s in Robotics, Systems and Control at ETH Zürich. My interests span embodied AI, robot learning and human motion.'),
- p('For my master’s thesis at ',h('b',{},'Disney Research Zürich'),', I studied how robots can follow a person through a crowd. Before ETH, I worked on computational imaging and 3D scene generation at National Taiwan University.'),
- p('I’m looking for research and engineering internships in embodied AI and robotics.'),
+ p('I’m a master’s student from Taiwan studying Robotics, Systems and Control (RSC) at ETH Zürich. I earned my bachelor’s degree in Electrical Engineering at National Taiwan University.'),
+ p('I’m interested in embodied AI and robot learning, especially how robots perceive and respond to human motion.'),
  h('div',{class:'links'},a('mailto:'+email,'Email'),a(cv,'CV (PDF)'),a(gh,'GitHub'))),
  h('img',{src:'wei-wang.webp',alt:'Wei Wang',width:298,height:298,style:{aspectRatio:'1 / 1',objectFit:'cover',objectPosition:'56% center'}}))),
  section('research','Selected research',entries(research,0)),
