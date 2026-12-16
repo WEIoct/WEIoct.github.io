@@ -34,7 +34,7 @@ render([
  p('For my master’s thesis at ',h('b',{},'Disney Research Zürich'),', I studied how robots can follow a person through a crowd. Before ETH, I worked on computational imaging and 3D scene generation at National Taiwan University.'),
  p('I’m looking for research and engineering internships in embodied AI and robotics.'),
  h('div',{class:'links'},a('mailto:'+email,'Email'),a(cv,'CV (PDF)'),a(gh,'GitHub'))),
- h('img',{src:'portrait.jpg',alt:'Wei Wang',width:298,height:298}))),
+ h('img',{src:'wei-wang.webp',alt:'Wei Wang',width:298,height:298,style:{aspectRatio:'1 / 1',objectFit:'cover',objectPosition:'56% center'}}))),
  section('research','Selected research',entries(research,0)),
  section('publications','Publications',papers.map(([title,authors,venue,label,url])=>h('article',{},h('h3',{},title),p('Yu-Hsiang Huang*, ',h('b',{},'Wei Wang*'),authors),p(venue),a(url,label)) ).concat(h('small',{},'* Equal contribution'))),
  section('projects','Selected projects',entries(projects,4)),
