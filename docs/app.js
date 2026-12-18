@@ -1,48 +1,69 @@
 import {h,render} from './preact.js'
-import {research,papers,projects,email} from './content.js'
-import {landscape} from './landscape.js'
+import {email,research,papers,projects} from './content.js?v=e8210eb00f957a3b'
 const a=(href,text,cls)=>h('a',{href,class:cls},text)
 const p=(...parts)=>h('p',{},...parts)
 const cv='Wei-Wang-CV.pdf', gh='https://github.com/WEIoct'
-const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i))
-function illustration(n){
- const ink='#1c514a',red='#c64e30',pale='#e8eee8'
- const path=(d,stroke=ink,w=1.5,extra={})=>h('path',{d,stroke,'stroke-width':w,fill:'none',...extra})
- const dot=(cx,cy,r,fill=ink)=>h('circle',{cx,cy,r,fill})
- const ring=(cx,cy,r,stroke=ink)=>h('circle',{cx,cy,r,stroke,fill:'none'})
- const art=[
- ()=>[path('M46 104 Q84 14 144 72 T260 49',red,2,{'stroke-dasharray':'5 5'}),path('M40 105 L124 40 L142 115 Z','none',0,{fill:'#c2d6cd'}),dot(46,104,17),dot(46,104,9,pale),path('M44 99 L52 103 L46 109 Z',ink,2),...repeat(3,i=>h('g',{transform:'translate('+(120+58*i)+' '+[54,88,50][i]+')',opacity:.4+i*.3},dot(0,-13,6,red),path('M0 -4 L0 10 M-10 4 L0 -2 L9 3 M-8 24 L0 10 L8 24',red,4))),path('M146 14v52h19V14Z M202 94v44h19V94Z',ink,1,{fill:'#78968a'})],
- ()=>repeat(5,i=>{const x=i*51+45,k=Math.cos(i*1.4)*17;return h('g',{transform:'translate('+x+' 78)',opacity:.35+i*.16},ring(1,-39,7),path('M0 -30L-3 2 M-3 2l'+k+' 19L'+k+' 47 M-3 2l'+(-k)+' 20L'+(-k-6)+' 47 M0 -24l'+(-k)+' 16l-7 8 M0 -24l'+k+' 17l8 6',ink,3),dot(-3,2,4,red),dot(0,-24,4,red))}),
- ()=>[...repeat(9,i=>[path('M'+(22+16*i)+' '+(84-7*i)+'l128 56 M'+(22+16*i)+' '+(84+7*i)+'l128 -56','#adc4bb',.8)]),path('M60 59l36 -16 36 16v43l-36 16-36-16Z',ink,1.6,{fill:pale}),path('M60 59l36 16 36-16M96 75v43'),dot(182,70,33,red),...repeat(5,i=>h('ellipse',{cx:182,cy:70,rx:6+i*6.5,ry:33,stroke:pale,fill:'none'})),path('M149 70h66',pale)],
- ()=>[...repeat(13,i=>path('M28 '+(27+i*8)+'L96 '+(21+i*9)+' 150 75 204 '+(129-i*9)+' 272 '+(123-i*8),i%3?ink:red,1)),...[96,204].map(cx=>h('ellipse',{cx,cy:75,rx:10,ry:61,stroke:ink,fill:'#a5c8bd',opacity:.68})),dot(150,75,5,red)],
- ()=>[dot(217,41,22,red),...repeat(14,i=>path('M0 '+(40+i*6)+' Q62 '+(4+i*5)+' 110 '+(36+i*2)+'T300 '+(40+i*6),ink,1)),...repeat(25,i=>path('M'+(92+i*3)+' 39 q10 8 8 30 t'+(i-18)+' 86',i%3?'#fcfaf2':'#80a79d',3))],
- ()=>[...repeat(4,i=>ring(164,80,17+i*19,'#9db7ac')),dot(164,80,22),dot(92,36,9),dot(215,109,11),path('M12 128C155 96 87 -25 207 33S204 144 278 71',red,2,{'stroke-dasharray':'4 4'}),path('M268 70l18 -8 -6 18 -3 -8Z',red,2,{fill:red})],
- ()=>repeat(55,i=>{const v=7+Math.abs(46*Math.sin(i/4)*Math.cos(i/9));return path('M'+(15+5*i)+' '+(75-v)+'v'+2*v,i%9<3?red:ink,2.8)}),
- ()=>repeat(21,i=>path('M15 '+(90+i*2)+' C97 '+(-130+i*9)+' 180 '+(270-i*7)+' 285 '+(28+i*3),i%5?ink:red,1.3))
- ]
- return h('svg',{viewBox:'0 0 300 150','aria-hidden':'true'},art[n]())
+const media = {
+  0: ['seljalandsfoss.webp','Sunlight through the waterfall, seen from a cave lined with green crystals',2048,1536],
+  1: ['friendpass.jpg','FriendPass map of example rides with group availability at Zürich HB',840,630],
+  2: ['vr-demo.jpg','A player wearing a VR headset during the live rhythm game demo, with the game mirrored on a laptop',1440,1920],
+  3: ['light-dance.jpg','Performers outlined in colored lights on the NTUEE Light Dance stage',480,360]
 }
-function entries(items,offset){
- return items.map(([title,meta,desc,label,url],i)=>h('article',{},illustration(i+offset),h('div',{},h('small',{},meta),h('h3',{},title),p(desc),url&&a(url,label))))
+function viewRender(i){
+ if(i===2){
+  const dialog=document.getElementById('game-view')
+  const video=dialog.querySelector('video')
+  dialog.showModal()
+  video.currentTime=0
+  video.play().catch(()=>video.focus())
+  return
+ }
+ const dialog=document.getElementById('render-view')
+ const image=dialog.querySelector('img')
+ image.src=media[i][0]
+ image.alt=media[i][1]
+ dialog.setAttribute('aria-label',image.alt)
+ dialog.showModal()
+}
+function entries(items){
+ return items.map(([title,meta,desc,label,url],i)=>{
+   const asset=items===projects && media[i]
+   let picture=null
+   if(asset){
+    const [src,alt,width,height]=asset
+    const image=h('img',{src,alt,width,height,loading:'lazy'})
+    const action=i===2||i===3?h('span',{class:'media-action'},i===2?'Play demo':label):null
+    picture=i!==3?h('button',{type:'button',class:i===2?'picture vr':'picture',onClick:()=>viewRender(i),'aria-label':(i===2?'Play demo of ':'Enlarge ')+title},image,action)
+                 :h('a',{class:'picture',href:url,'aria-label':'Watch the NTUEE Light Dance performance'},image,action)
+   }
+   return h('article',{class:asset?'featured':''},picture,h('div',{},h('small',{},meta),h('h3',{},title),p(desc),url&&!(asset&&i===3)&&a(url,label)))
+ })
 }
 function section(id,title,children){return h('section',{id},h('h2',{},title),h('div',{class:id},children))}
 render([
- h('header',{id:'top'},h('nav',{},a('#top','WW','mark'),...['Research','Publications','Projects','About'].map(s=>a('#'+s.toLowerCase(),s)),a(cv,'CV','cv'))),
- h('div',{class:'hero'},h('canvas',{'aria-hidden':true,style:{maxHeight:'54%',objectFit:'contain',objectPosition:'right bottom'}}),h('div',{class:'wrap'},
- h('div',{class:'intro'},h('small',{},'Zürich, Switzerland'),h('h1',{},'Wei Wang'),
- p('I’m a master’s student from Taiwan studying Robotics, Systems and Control (RSC) at ETH Zürich. I earned my bachelor’s degree in Electrical Engineering at National Taiwan University.'),
- p('I’m interested in embodied AI and robot learning, especially how robots perceive and respond to human motion.'),
+ h('header',{id:'top'},h('nav',{},...['Research','Publications','Projects','About'].map(s=>a('#'+s.toLowerCase(),s)),a(cv,'CV','cv'))),
+ h('div',{class:'hero'},h('div',{class:'wrap'},
+ h('div',{class:'intro'},h('h1',{},"Wei Wang"),
+ p("I’m a master’s student in Robotics, Systems and Control at ETH Zürich. Before coming to Zürich, I earned my bachelor’s degree in Electrical Engineering from National Taiwan University."),
+ p("My research interests span embodied AI, human-robot interaction, robot learning, and computer vision."),
  h('div',{class:'links'},a('mailto:'+email,'Email'),a(cv,'CV (PDF)'),a(gh,'GitHub'))),
- h('img',{src:'wei-wang.webp',alt:'Wei Wang',width:298,height:298,style:{aspectRatio:'1 / 1',objectFit:'cover',objectPosition:'56% center'}}))),
- section('research','Selected research',entries(research,0)),
+ h('img',{src:'wei-wang.webp',alt:"Wei Wang",width:298,height:298,style:{aspectRatio:'1 / 1',objectFit:'cover',objectPosition:'56% center'}}))),
+ section('research','Research',entries(research)),
  section('publications','Publications',papers.map(([title,authors,venue,label,url])=>h('article',{},h('h3',{},title),p('Yu-Hsiang Huang*, ',h('b',{},'Wei Wang*'),authors),p(venue),a(url,label)) ).concat(h('small',{},'* Equal contribution'))),
- section('projects','Selected projects',entries(projects,4)),
+ section('projects','Selected Projects',entries(projects)),
  section('about','Background',[
- ['Education','ETH Zürich · MSc in Robotics, Systems and Control, 2024–present','National Taiwan University · BSc in Electrical Engineering, 2020–2024'],
- ['Industry','Disney Research Zürich · Master’s thesis in robotics','TSMC · Summer intern, 2022. I automated failure analysis, reducing processing time by 90%. My project placed second in the intern competition.'],
- ['Teaching','National Taiwan University · Teaching assistant for Signals and Systems'],
- ['Beyond research','I enjoy baking, knitting, photography and playing guitar.']
+ ["Education","ETH Zürich · MSc in Robotics, Systems and Control · 2024–present","National Taiwan University · BSc in Electrical Engineering · 2020–2024"],
+ ["Industry","Taiwan Semiconductor Manufacturing Company (TSMC) · Summer Intern · 2022"],
+ ["Teaching","National Taiwan University · Teaching Assistant, Signals and Systems"],
+ ["Beyond Engineering","I enjoy baking, knitting, singing and playing the guitar."]
  ].map(([title,...lines])=>h('article',{},h('h3',{},title),h('div',{},lines.map(t=>p(t)))))),
- h('footer',{},h('div',{class:'wrap'},a('mailto:'+email,email),a(gh,'GitHub'),a('#top','Back to top')))
+ h('dialog',{id:'render-view','aria-label':'Seljalandsfoss rendering',onClick:e=>{if(e.target===e.currentTarget)e.currentTarget.close()}},
+ h('button',{type:'button',onClick:e=>e.currentTarget.closest('dialog').close()},'Close'),
+ h('img',{src:media[0][0],alt:media[0][1]})),
+ h('dialog',{id:'game-view','aria-label':'VR rhythm game live demo',
+ onClick:e=>{if(e.target===e.currentTarget)e.currentTarget.close()},
+ onClose:e=>{const v=e.currentTarget.querySelector('video');v.pause();v.currentTime=0}},
+ h('button',{type:'button',onClick:e=>e.currentTarget.closest('dialog').close()},'Close'),
+ h('video',{src:'vr-demo.mp4',controls:true,playsInline:true,preload:'none',width:720,height:960,'aria-label':'Player wearing a VR headset with gameplay mirrored on the laptop'})),
+ h('footer',{},h('div',{class:'wrap'},a('mailto:'+email,email),a('#top','Back to top')))
 ],document.querySelector('main'))
-landscape(document.querySelector('canvas'))
